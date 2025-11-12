@@ -1,0 +1,16 @@
+{
+  "name": "apathetic-patch-argue-tidkc",
+  "productName": "apathetic-patch-argue-tidkc",
+  "description": "My Electron application description",
+  "keywords": [],
+  "main": "./main.js",
+  "version": "1.0.0",
+  "author": "rinkesh-kumar-sinha",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "39.0.0"
+  }
+}

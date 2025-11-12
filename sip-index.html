@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Mulish:wght@400;600&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+      font-family: 'Mulish', sans-serif;
+      color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .content {
+      background: white;
+      max-width: 480px;
+      width: 100%;
+      padding: 30px 40px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      font-weight: 700;
+      font-size: 2.8rem;
+      color: #4169E1;
+      user-select: none;
+    }
+
+    a.back-link {
+      display: inline-block;
+      margin-bottom: 25px;
+      color: #4169E1;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 1.1rem;
+      transition: color 0.3s;
+      user-select: none;
+    }
+
+    a.back-link:hover {
+      color: #2a44b0;
+      text-decoration: underline;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 18px;
+      margin-bottom: 35px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      text-align: left;
+      color: #333;
+      user-select: none;
+    }
+
+    input[type="number"] {
+      padding: 12px 15px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 2px solid #ddd;
+      transition: border-color 0.25s;
+      outline-offset: 2px;
+      outline-color: #74b9ff;
+      color: #333;
+      user-select: text;
+    }
+
+    input[type="number"]:focus {
+      border-color: #4169E1;
+    }
+
+    input.small {
+      max-width: 80px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    input[type="submit"],
+    input[type="reset"],
+    button#savePdf {
+      flex: 1;
+      padding: 12px 0;
+      background-color: #4169E1;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(65, 105, 225, 0.4);
+      transition: background-color 0.3s, box-shadow 0.3s;
+      user-select: none;
+    }
+
+    input[type="reset"] {
+      background-color: #e0e0e0;
+      color: #4169E1;
+      box-shadow: none;
+    }
+
+    input[type="submit"]:hover,
+    button#savePdf:hover {
+      background-color: #2a44b0;
+    }
+
+    input[type="reset"]:hover {
+      background-color: #c3c3c3;
+    }
+
+    .summary {
+      border-top: 2px solid #4169E1;
+      padding-top: 25px;
+      text-align: left;
+    }
+
+    .summary h2 {
+      font-weight: 700;
+      font-size: 1.7rem;
+      margin-bottom: 22px;
+      color: #4169E1;
+      user-select: none;
+      text-align: center;
+    }
+
+    .summary label {
+      display: inline-block;
+      width: 140px;
+      font-weight: 600;
+      color: #555;
+      font-size: 1rem;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    .summary input[readonly] {
+      width: calc(100% - 160px);
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #1b1b1b;
+      border: none;
+      background: #f0f4ff;
+      border-radius: 8px;
+      vertical-align: middle;
+      user-select: text;
+    }
+
+    .summary div {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 520px) {
+
+      .content {
+        padding: 25px 25px;
+      }
+
+      label,
+      .summary label {
+        width: 100%;
+        margin-bottom: 6px;
+      }
+
+      .summary input[readonly] {
+        width: 100%;
+      }
+
+      .summary div {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-group {
+        flex-direction: column;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="content">
+    <a href="index.html" class="back-link">&#8592; Back to Home</a>
+    <h1>SIP Calculator</h1>
+
+    <form onsubmit="Calculate(event)">
+      <label for="money">Monthly Investment:</label>
+      <input type="number" id="money" placeholder="Enter amount" min="0" required />
+
+      <label for="rate">Annual Rate (In %):</label>
+      <input type="number" id="rate" placeholder="Enter rate" min="0" step="0.01" required />
+
+      <label for="years">Year(s):</label>
+      <input type="number" id="years" placeholder="Enter duration" min="0" required class="small" />
+
+      <div class="btn-group">
+        <input type="submit" value="CALCULATE" />
+        <input type="reset" value="RESET" onclick="Resetall()" />
+        <button id="savePdf" type="button">Save as PDF</button>
+      </div>
+    </form>
+
+    <div class="summary">
+      <h2>Summary</h2>
+      <div>
+        <label for="totalinvestment">Total Investment (₹):</label>
+        <input type="text" id="totalinvestment" readonly placeholder="0" />
+      </div>
+      <div>
+        <label for="maturity">Maturity Amount (₹):</label>
+        <input type="text" id="maturity" readonly placeholder="0" />
+      </div>
+      <div>
+        <label for="maxprofit">Profit Gained (₹):</label>
+        <input type="text" id="maxprofit" readonly placeholder="0" />
+      </div>
+    </div>
+  </div>
+
+  <!-- jsPDF CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const { jsPDF } = window.jspdf;
+
+    function Calculate(event) {
+      event.preventDefault();
+      const n1 = parseFloat(document.getElementById('money').value);
+      const n2 = parseFloat(document.getElementById('rate').value);
+      const n3 = parseInt(document.getElementById('years').value);
+
+      if (isNaN(n1) || isNaN(n2) || isNaN(n3) || n1 < 0 || n2 < 0 || n3 < 0) {
+        alert('Please enter valid positive values');
+        return;
+      }
+
+      const mroi = n2 / 100;
+      const fmroi = mroi / 12;
+      const payments = n3 * 12;
+
+      const fmidcal = Math.pow(1 + fmroi, payments) - 1;
+      const ffmidcal = fmidcal / fmroi;
+
+      const ans1 = n1 * payments;
+      const ans2 = n1 * ffmidcal * (1 + fmroi);
+      const ans3 = ans2 - ans1;
+
+      document.getElementById('totalinvestment').value = ans1.toFixed(2);
+      document.getElementById('maturity').value = ans2.toFixed(2);
+      document.getElementById('maxprofit').value = ans3.toFixed(2);
+    }
+
+    function Resetall() {
+      document.getElementById('totalinvestment').value = '';
+      document.getElementById('maturity').value = '';
+      document.getElementById('maxprofit').value = '';
+    }
+
+    // Save as PDF functionality
+    document.getElementById('savePdf').addEventListener('click', () => {
+      // Get values
+      const money = document.getElementById('money').value || 'N/A';
+      const rate = document.getElementById('rate').value || 'N/A';
+      const years = document.getElementById('years').value || 'N/A';
+      const totalInvestment = document.getElementById('totalinvestment').value || 'N/A';
+      const maturity = document.getElementById('maturity').value || 'N/A';
+      const profit = document.getElementById('maxprofit').value || 'N/A';
+
+      // Ask filename from user
+      let filename = prompt('Enter filename for the PDF:', 'SIP_Calculation');
+      if (!filename) {
+        alert('File name required to save PDF.');
+        return;
+      }
+      if (!filename.toLowerCase().endsWith('.pdf')) {
+        filename += '.pdf';
+      }
+
+      const doc = new jsPDF();
+
+      // Title
+      doc.setFontSize(20);
+      doc.setTextColor('#4169E1');
+      doc.text('SIP Calculator Report', 105, 20, null, null, 'center');
+
+      doc.setFontSize(12);
+      doc.setTextColor('#000');
+      doc.text(`Monthly Investment: ₹ ${money}`, 20, 40);
+      doc.text(`Annual Rate (%): ${rate}`, 20, 50);
+      doc.text(`Duration (Years): ${years}`, 20, 60);
+
+      doc.text('--- Summary ---', 20, 75);
+      doc.text(`Total Investment: ₹ ${totalInvestment}`, 20, 85);
+      doc.text(`Maturity Amount: ₹ ${maturity}`, 20, 95);
+      doc.text(`Profit Gained: ₹ ${profit}`, 20, 105);
+
+      doc.save(filename);
+    });
+  </script>
+
+</body>
+
+</html>

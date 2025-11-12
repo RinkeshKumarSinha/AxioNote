@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Resizable Notepad + Paint</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  html, body {
+    margin: 0; height: 100%;
+    font-family: monospace, monospace;
+    overflow: hidden;
+  }
+  #app {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+  }
+  /* Notepad styles */
+  #editor {
+    flex-grow: 1;
+    padding: 15px;
+  }
+  #editor textarea {
+    width: 100%;
+    height: 100%;
+    font-size: 16px;
+    font-family: monospace, monospace;
+    padding: 10px;
+    resize: none;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+  /* Paint panel area */
+  #paintPanel {
+    width: 300px;
+    min-width: 150px;
+    max-width: 600px;
+    background: #fefefe;
+    display: flex;
+    flex-direction: column;
+    border-left: 2px solid #ccc;
+    transition: width 0.2s ease;
+    overflow: hidden;
+  }
+  #paintToolbar {
+    background: #4169e1;
+    color: white;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px;
+  }
+  #paintToolbar label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #paintToolbar select,
+  #paintToolbar input[type="color"] {
+    height: 28px;
+    cursor: pointer;
+  }
+  #clearBtn {
+    background: #ff6666;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    padding: 6px 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #clearBtn:hover {
+    background: #ff4c4c;
+  }
+  #paintCanvas {
+    flex-grow: 1;
+    background: white;
+    cursor: crosshair;
+    border-top: 1px solid #ccc;
+  }
+  /* Draggable splitter */
+  #splitter {
+    width: 5px;
+    cursor: ew-resize;
+    background: linear-gradient(to right, transparent, #999, transparent);
+  }
+  /* Toggle button */
+  #togglePaint {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    z-index: 10;
+    transform: translate(100%, -50%);
+    background: #4169e1;
+    color: white;
+    padding: 10px 8px;
+    cursor: pointer;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+    user-select: none;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="editor">
+    <textarea placeholder="Type your code or notes here..."></textarea>
+  </div>
+
+  <div id="splitter"></div>
+
+  <div id="paintPanel">
+    <div id="paintToolbar">
+      <label for="colorPicker">Color
+        <input type="color" id="colorPicker" value="#000000" />
+      </label>
+
+      <label for="brushSize">Brush
+        <select id="brushSize">
+          <option value="2">2 px</option>
+          <option value="4" selected>4 px</option>
+          <option value="6">6 px</option>
+          <option value="8">8 px</option>
+        </select>
+      </label>
+
+      <button id="clearBtn">Clear</button>
+    </div>
+    <canvas id="paintCanvas"></canvas>
+  </div>
+
+  <div id="togglePaint" aria-controls="paintPanel" aria-expanded="true" role="button" tabindex="0">🎨 Paint</div>
+</div>
+
+<script>
+  const paintPanel = document.getElementById('paintPanel');
+  const splitter = document.getElementById('splitter');
+  const toggleBtn = document.getElementById('togglePaint');
+  const canvas = document.getElementById('paintCanvas');
+  const ctx = canvas.getContext('2d');
+  const colorPicker = document.getElementById('colorPicker');
+  const brushSize = document.getElementById('brushSize');
+  const clearBtn = document.getElementById('clearBtn');
+
+  let drawing = false;
+  let paintVisible = true;
+
+  // Resize canvas according to paint panel size minus toolbar height
+  function resizeCanvas() {
+    const toolbarHeight = document.getElementById('paintToolbar').offsetHeight || 40;
+    canvas.width = paintPanel.clientWidth;
+    canvas.height = paintPanel.clientHeight - toolbarHeight;
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  // Splitter drag logic for resizing paintPanel width
+  let isDragging = false;
+
+  splitter.addEventListener('mousedown', function(e) {
+    isDragging = true;
+    document.body.style.cursor = 'ew-resize';
+  });
+
+  window.addEventListener('mouseup', function(e) {
+    isDragging = false;
+    document.body.style.cursor = 'default';
+  });
+
+  window.addEventListener('mousemove', function(e) {
+    if (!isDragging) return;
+    // Calculate new width for paintPanel from window width - mouse X position
+    let newWidth = window.innerWidth - e.clientX;
+    // Clamp between min and max widths
+    newWidth = Math.min(Math.max(newWidth, 150), 600);
+    paintPanel.style.width = newWidth + 'px';
+    resizeCanvas();
+  });
+
+  // Toggle paint panel open/close
+  toggleBtn.addEventListener('click', () => {
+    paintVisible = !paintVisible;
+    if (paintVisible) {
+      paintPanel.style.display = 'flex';
+      splitter.style.display = 'block';
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      toggleBtn.textContent = '🎨 Paint';
+      resizeCanvas();
+    } else {
+      paintPanel.style.display = 'none';
+      splitter.style.display = 'none';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.textContent = '🎨 Show Paint';
+    }
+  });
+
+  // Drawing handlers
+  canvas.addEventListener('mousedown', e => {
+    if (!paintVisible) return;
+    drawing = true;
+    ctx.beginPath();
+    ctx.moveTo(e.offsetX, e.offsetY);
+  });
+
+  canvas.addEventListener('mousemove', e => {
+    if (!drawing || !paintVisible) return;
+    ctx.lineTo(e.offsetX, e.offsetY);
+    ctx.strokeStyle = colorPicker.value;
+    ctx.lineWidth = brushSize.value;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  });
+
+  canvas.addEventListener('mouseup', () => { drawing = false; });
+  canvas.addEventListener('mouseleave', () => { drawing = false; });
+
+  // Clear canvas button
+  clearBtn.onclick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+</script>
+</body>
+</html>
